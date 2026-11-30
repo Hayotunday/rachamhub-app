@@ -156,7 +156,7 @@ export default function AdminOrdersPage() {
       try {
         let query = supabase!
           .from("orders")
-          .select("id, created_at, customer_name, delivery_address, phone_numbers, merchant, items, total_amount, payment_to_rider, warehouse_status, inventory_status, fom_delivery_status, fom_assigned, rider_name, rider_assigned_at, payment_method, payment_confirmed, payment_verified_at, bank, landmark, warehouse_comment, cc_comment, fom_comment, updated_at, extracted_by, amount_paid", { count: "exact" });
+          .select("id, created_at, customer_name, delivery_address, phone_numbers, merchant, items, total_amount, payment_to_rider, warehouse_status, inventory_status, fom_delivery_status, fom_assigned, rider_name, rider_assigned_at, payment_method, payment_confirmed, payment_verified_at, bank, landmark, warehouse_comment, cc_comment, fom_comment, updated_at, extracted_by, amount_paid, delivered_at", { count: "exact" });
         if (filterMerchant) {
           query = query.eq("merchant", filterMerchant);
         }
@@ -249,6 +249,13 @@ export default function AdminOrdersPage() {
     if (!editForm) return;
     setActionLoading(editForm.id);
 
+    const isDelivered =
+      editForm.fom_delivery_status?.trim().toLowerCase() === "delivered";
+    const originalOrder = orders.find((o) => o.id === editForm.id);
+    const deliveredAt = isDelivered
+      ? (originalOrder?.delivered_at || new Date().toISOString())
+      : null;
+
     try {
       const { error: updateError } = await supabase!
         .from("orders")
@@ -261,6 +268,7 @@ export default function AdminOrdersPage() {
           total_amount: editForm.total_amount,
           inventory_status: editForm.inventory_status?.toLowerCase(),
           fom_delivery_status: editForm.fom_delivery_status?.toLowerCase(),
+          delivered_at: deliveredAt,
           warehouse_status: (editForm as any).warehouse_status?.toLowerCase(),
           fom_assigned: (editForm as any).fom_assigned,
           warehouse_comment: (editForm as any).warehouse_comment,
@@ -1132,7 +1140,7 @@ export default function AdminOrdersPage() {
               const from = nextPage * PAGE_SIZE;
               const to = from + PAGE_SIZE - 1;
               let q = supabase!.from("orders")
-                .select("id, created_at, customer_name, delivery_address, phone_numbers, merchant, items, total_amount, payment_to_rider, warehouse_status, inventory_status, fom_delivery_status, fom_assigned, rider_name, rider_assigned_at, payment_method, payment_confirmed, payment_verified_at, bank, landmark, warehouse_comment, cc_comment, fom_comment, updated_at")
+                .select("id, created_at, customer_name, delivery_address, phone_numbers, merchant, items, total_amount, payment_to_rider, warehouse_status, inventory_status, fom_delivery_status, fom_assigned, rider_name, rider_assigned_at, payment_method, payment_confirmed, payment_verified_at, bank, landmark, warehouse_comment, cc_comment, fom_comment, updated_at, delivered_at")
                 .order(dateField, { ascending: false, nullsFirst: false })
                 .range(from, to);
               if (filterMerchant) q = q.eq("merchant", filterMerchant);

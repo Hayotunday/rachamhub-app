@@ -211,15 +211,15 @@ export default function FOMOrdersPage() {
     const originalOrder = orders.find((o) => o.id === editForm.id);
 
     const isDelivered =
-      editForm.fom_delivery_status?.toLowerCase() === "delivered";
+      editForm.fom_delivery_status?.trim().toLowerCase() === "delivered";
 
     const isNewlyFailed =
-      editForm.fom_delivery_status?.toLowerCase() === "failed" &&
-      originalOrder?.fom_delivery_status?.toLowerCase() !== "failed";
+      editForm.fom_delivery_status?.trim().toLowerCase() === "failed" &&
+      originalOrder?.fom_delivery_status?.trim().toLowerCase() !== "failed";
 
     const isUnFailed =
-      editForm.fom_delivery_status?.toLowerCase() !== "failed" &&
-      originalOrder?.fom_delivery_status?.toLowerCase() === "failed";
+      editForm.fom_delivery_status?.trim().toLowerCase() !== "failed" &&
+      originalOrder?.fom_delivery_status?.trim().toLowerCase() === "failed";
 
     let paymentToRiderPayload = {};
     if (isNewlyFailed) {

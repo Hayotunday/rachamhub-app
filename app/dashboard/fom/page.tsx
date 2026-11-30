@@ -128,7 +128,7 @@ export default function FOMDashboard() {
 
     let ordersQuery = supabase!
       .from("orders")
-      .select("id, created_at, fom_assigned_at, customer_name, delivery_address, items, total_amount, rider_name, payment_to_rider, landmark, payment_method, fom_delivery_status, fom_comment, status, fom_assigned, warehouse_status, merchant", { count: "exact" });
+      .select("id, created_at, fom_assigned_at, customer_name, delivery_address, items, total_amount, rider_name, payment_to_rider, landmark, payment_method, fom_delivery_status, fom_comment, status, fom_assigned, warehouse_status, merchant, delivered_at", { count: "exact" });
 
     if (startDate) {
       ordersQuery = ordersQuery.gte("created_at", `${startDate}T00:00:00Z`);
@@ -262,6 +262,12 @@ export default function FOMDashboard() {
         : 0;
       const paymentByMerchant = -landmarkPrice;
 
+      const isDelivered =
+        inputs.delivery_status?.trim().toLowerCase() === "delivered";
+      const deliveredAt = isDelivered
+        ? (order.delivered_at || new Date().toISOString())
+        : null;
+
       try {
         const { error } = await supabase!
           .from("orders")
@@ -272,6 +278,7 @@ export default function FOMDashboard() {
             landmark: inputs.landmark || null,
             payment_to_merchant: paymentByMerchant,
             fom_delivery_status: inputs.delivery_status?.toLowerCase(),
+            delivered_at: deliveredAt,
             payment_method: inputs.payment_method?.toLowerCase() || null,
             fom_comment: inputs.fom_comment || null,
             updated_at: new Date().toISOString(),
@@ -701,7 +708,7 @@ export default function FOMDashboard() {
             const from = nextPage * PAGE_SIZE;
             const to = from + PAGE_SIZE - 1;
             let q = supabase!.from("orders")
-              .select("id, created_at, fom_assigned_at, customer_name, delivery_address, items, total_amount, rider_name, payment_to_rider, landmark, payment_method, fom_delivery_status, fom_comment, status, fom_assigned, warehouse_status, merchant")
+              .select("id, created_at, fom_assigned_at, customer_name, delivery_address, items, total_amount, rider_name, payment_to_rider, landmark, payment_method, fom_delivery_status, fom_comment, status, fom_assigned, warehouse_status, merchant, delivered_at")
               .eq("fom_assigned", user!.uid)
               .eq("status", "warehouse")
               .is("rider_name", null)
